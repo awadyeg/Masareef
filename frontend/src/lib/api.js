@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const API = axios.create({
-  baseURL: `${process.env.REACT_APP_BACKEND_URL}/api`,
+  baseURL: "/api",
   withCredentials: true,
   headers: { "Content-Type": "application/json" },
 });
@@ -23,7 +23,7 @@ API.interceptors.response.use(
       original._retry = true;
       isRefreshing = true;
       try {
-        await axios.post(`${process.env.REACT_APP_BACKEND_URL}/api/auth/refresh`, {}, { withCredentials: true });
+        await axios.post("/api/auth/refresh", {}, { withCredentials: true });
         refreshQueue.forEach(({ resolve, config }) => resolve(API(config)));
         refreshQueue = [];
         isRefreshing = false;
