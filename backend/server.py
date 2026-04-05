@@ -382,7 +382,8 @@ async def get_dashboard_summary(request: Request):
     else:
         month_end = f"{now.year:04d}-{now.month + 1:02d}-01"
 
-    all_txns = await db.transactions.find({"user_id": user_id}, {"_id": 0}).to_list(10000)
+    projection = {"_id": 0, "type": 1, "amount": 1, "date": 1, "category": 1, "id": 1, "note": 1}
+    all_txns = await db.transactions.find({"user_id": user_id}, projection).to_list(1000)
     total_income = sum(t["amount"] for t in all_txns if t["type"] == "income")
     total_expenses = sum(t["amount"] for t in all_txns if t["type"] == "expense")
 
@@ -390,7 +391,6 @@ async def get_dashboard_summary(request: Request):
     month_income = sum(t["amount"] for t in month_txns if t["type"] == "income")
     month_expenses = sum(t["amount"] for t in month_txns if t["type"] == "expense")
 
-    # Category breakdown for this month
     cat_map = {}
     for t in month_txns:
         if t["type"] == "expense":
@@ -455,9 +455,10 @@ async def startup():
 
 app.include_router(api_router)
 
+cors_origins = os.environ.get("CORS_ORIGINS", "http://localhost:3000").split(",")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[os.environ.get("FRONTEND_URL", "http://localhost:3000")],
+    allow_origins=cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
