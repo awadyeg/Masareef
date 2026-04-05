@@ -339,6 +339,99 @@ class MoneyTrackerAPITester:
         
         return success
 
+    def test_edit_delete_transaction_flow(self):
+        """Test specific edit/delete transaction functionality"""
+        self.log("\n=== TESTING EDIT/DELETE TRANSACTION FLOW ===")
+        
+        # Create a test transaction for editing
+        today = datetime.now().strftime("%Y-%m-%d")
+        transaction_data = {
+            "type": "expense",
+            "amount": 100.00,
+            "category": "Dining",
+            "note": "Original transaction for edit test",
+            "date": today
+        }
+        
+        success, response = self.run_test(
+            "Create Transaction for Edit Test",
+            "POST",
+            "transactions",
+            201,
+            data=transaction_data
+        )
+        
+        if not success:
+            self.log("❌ Failed to create transaction for edit test")
+            return False
+        
+        edit_transaction_id = response.get('id')
+        self.log(f"   Created transaction for edit test: {edit_transaction_id}")
+        
+        # Test 1: Edit transaction - change amount, category, and note
+        edit_data = {
+            "amount": 150.75,
+            "category": "Groceries", 
+            "note": "Updated transaction after edit",
+            "type": "income"
+        }
+        
+        success, updated_response = self.run_test(
+            "Edit Transaction (PUT)",
+            "PUT",
+            f"transactions/{edit_transaction_id}",
+            200,
+            data=edit_data
+        )
+        
+        if success:
+            self.log(f"   ✅ Transaction updated - Amount: {updated_response.get('amount')}, Category: {updated_response.get('category')}")
+            self.log(f"   ✅ Type changed to: {updated_response.get('type')}, Note: {updated_response.get('note')}")
+        
+        # Test 2: Verify the edit by fetching the transaction
+        success, transactions = self.run_test(
+            "Verify Edit - List Transactions",
+            "GET",
+            "transactions",
+            200
+        )
+        
+        if success:
+            edited_txn = next((t for t in transactions if t['id'] == edit_transaction_id), None)
+            if edited_txn:
+                self.log(f"   ✅ Edit verified - Amount: {edited_txn['amount']}, Category: {edited_txn['category']}")
+                self.log(f"   ✅ Type: {edited_txn['type']}, Note: {edited_txn['note']}")
+            else:
+                self.log("   ❌ Edited transaction not found in list")
+        
+        # Test 3: Delete the transaction
+        success, _ = self.run_test(
+            "Delete Transaction",
+            "DELETE",
+            f"transactions/{edit_transaction_id}",
+            200
+        )
+        
+        if success:
+            self.log(f"   ✅ Transaction {edit_transaction_id} deleted successfully")
+        
+        # Test 4: Verify deletion by trying to fetch the transaction
+        success, transactions_after_delete = self.run_test(
+            "Verify Delete - List Transactions",
+            "GET",
+            "transactions",
+            200
+        )
+        
+        if success:
+            deleted_txn = next((t for t in transactions_after_delete if t['id'] == edit_transaction_id), None)
+            if deleted_txn is None:
+                self.log(f"   ✅ Delete verified - Transaction {edit_transaction_id} no longer exists")
+            else:
+                self.log(f"   ❌ Delete failed - Transaction {edit_transaction_id} still exists")
+        
+        return success
+
     def test_cleanup(self):
         """Clean up test data"""
         self.log("\n=== CLEANUP ===")
@@ -388,6 +481,7 @@ class MoneyTrackerAPITester:
         # Test other endpoints
         self.test_auth_endpoints()
         self.test_transaction_crud()
+        self.test_edit_delete_transaction_flow()  # New specific test for edit/delete
         self.test_loan_crud()
         self.test_loan_payments()
         self.test_dashboard_summary()

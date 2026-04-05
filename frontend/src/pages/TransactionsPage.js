@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback } from "react";
 import API from "@/lib/api";
-import { getCategoryConfig } from "@/lib/categories";
-import { ChevronLeft, ChevronRight, Trash2, Filter } from "lucide-react";
+import { CATEGORIES, getCategoryConfig } from "@/lib/categories";
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription } from "@/components/ui/drawer";
+import { ChevronLeft, ChevronRight, Trash2, Filter, Pencil, Minus, Plus } from "lucide-react";
 import { toast } from "sonner";
 
 function formatAED(amount) {
@@ -10,13 +11,155 @@ function formatAED(amount) {
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
+function EditTransactionDrawer({ txn, open, onOpenChange, onSaved, onDeleted }) {
+  const [type, setType] = useState(txn?.type || "expense");
+  const [amount, setAmount] = useState(txn?.amount?.toString() || "");
+  const [category, setCategory] = useState(txn?.category || "Dining");
+  const [note, setNote] = useState(txn?.note || "");
+  const [date, setDate] = useState(txn?.date || new Date().toISOString().split("T")[0]);
+  const [submitting, setSubmitting] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
+  // Sync form when txn changes
+  useEffect(() => {
+    if (txn) {
+      setType(txn.type);
+      setAmount(txn.amount.toString());
+      setCategory(txn.category);
+      setNote(txn.note || "");
+      setDate(txn.date);
+      setConfirmDelete(false);
+    }
+  }, [txn]);
+
+  const handleSave = async () => {
+    if (!amount || parseFloat(amount) <= 0) {
+      toast.error("Enter a valid amount");
+      return;
+    }
+    setSubmitting(true);
+    try {
+      await API.put(`/transactions/${txn.id}`, { type, amount: parseFloat(amount), category, note, date });
+      toast.success("Transaction updated");
+      onOpenChange(false);
+      onSaved?.();
+    } catch {
+      toast.error("Failed to update");
+    }
+    setSubmitting(false);
+  };
+
+  const handleDelete = async () => {
+    setSubmitting(true);
+    try {
+      await API.delete(`/transactions/${txn.id}`);
+      toast.success("Transaction deleted");
+      onOpenChange(false);
+      onDeleted?.(txn.id);
+    } catch {
+      toast.error("Failed to delete");
+    }
+    setSubmitting(false);
+  };
+
+  if (!txn) return null;
+
+  return (
+    <Drawer open={open} onOpenChange={onOpenChange}>
+      <DrawerContent className="bg-[#FDFBF7] max-h-[90vh]" data-testid="edit-transaction-drawer">
+        <DrawerHeader className="pb-2">
+          <DrawerTitle className="font-outfit text-lg">Edit Transaction</DrawerTitle>
+          <DrawerDescription className="sr-only">Edit or delete this transaction</DrawerDescription>
+        </DrawerHeader>
+        <div className="px-4 pb-8 space-y-5 overflow-y-auto">
+          {/* Type Toggle */}
+          <div className="flex bg-[#EDF2EE] rounded-full p-1" data-testid="edit-type-toggle">
+            <button data-testid="edit-type-expense-btn" onClick={() => setType("expense")}
+              className={`flex-1 py-2.5 rounded-full text-sm font-medium flex items-center justify-center gap-1.5 transition-all ${type === "expense" ? "bg-white text-[#B6463A] shadow-sm" : "text-[#68766C]"}`}>
+              <Minus size={14} /> Expense
+            </button>
+            <button data-testid="edit-type-income-btn" onClick={() => setType("income")}
+              className={`flex-1 py-2.5 rounded-full text-sm font-medium flex items-center justify-center gap-1.5 transition-all ${type === "income" ? "bg-white text-[#3D5A47] shadow-sm" : "text-[#68766C]"}`}>
+              <Plus size={14} /> Income
+            </button>
+          </div>
+
+          {/* Amount */}
+          <div className="text-center" data-testid="edit-amount-section">
+            <p className="text-xs text-[#68766C] uppercase tracking-widest mb-2">Amount (AED)</p>
+            <input data-testid="edit-amount-input" type="number" inputMode="decimal" value={amount}
+              onChange={(e) => setAmount(e.target.value)} placeholder="0.00"
+              className="w-full text-center font-outfit text-4xl font-semibold bg-transparent outline-none text-[#18221B] placeholder:text-[#D0D5D1]" />
+          </div>
+
+          {/* Category Chips */}
+          <div data-testid="edit-category-selector">
+            <p className="text-xs text-[#68766C] uppercase tracking-widest mb-2">Category</p>
+            <div className="flex flex-wrap gap-2 max-h-32 overflow-y-auto scrollbar-hide">
+              {CATEGORIES.map((cat) => {
+                const config = getCategoryConfig(cat);
+                const Icon = config.icon;
+                const selected = category === cat;
+                return (
+                  <button key={cat} data-testid={`edit-category-${cat.replace(/\s+/g, "-").toLowerCase()}`}
+                    onClick={() => setCategory(cat)}
+                    className={`category-pill flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-medium border transition-all ${
+                      selected ? "border-[#3D5A47] bg-[#EDF2EE] text-[#3D5A47]" : "border-[#E8E6DF] bg-white text-[#68766C]"
+                    }`}>
+                    <Icon size={12} style={{ color: selected ? config.color : "#68766C" }} />
+                    {cat}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Note & Date */}
+          <div className="flex gap-3">
+            <input data-testid="edit-note-input" type="text" value={note} onChange={(e) => setNote(e.target.value)}
+              placeholder="Add note..."
+              className="flex-1 px-4 py-3 rounded-xl border border-[#E8E6DF] bg-white text-[#18221B] text-sm focus:outline-none focus:ring-2 focus:ring-[#3D5A47]/20 focus:border-[#3D5A47]" />
+            <input data-testid="edit-date-input" type="date" value={date} onChange={(e) => setDate(e.target.value)}
+              className="w-36 px-3 py-3 rounded-xl border border-[#E8E6DF] bg-white text-[#18221B] text-sm focus:outline-none focus:ring-2 focus:ring-[#3D5A47]/20 focus:border-[#3D5A47]" />
+          </div>
+
+          {/* Save */}
+          <button data-testid="save-edit-btn" onClick={handleSave} disabled={submitting || !amount}
+            className="w-full bg-[#18221B] text-white rounded-full py-3.5 font-medium text-sm active:scale-[0.98] transition-all disabled:opacity-60 shadow-sm">
+            {submitting ? "Saving..." : "Save Changes"}
+          </button>
+
+          {/* Delete */}
+          {!confirmDelete ? (
+            <button data-testid="delete-transaction-btn" onClick={() => setConfirmDelete(true)}
+              className="w-full bg-[#F9ECEB] text-[#B6463A] rounded-full py-3 font-medium text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition-all">
+              <Trash2 size={14} /> Delete Transaction
+            </button>
+          ) : (
+            <div className="flex gap-3" data-testid="confirm-delete-section">
+              <button data-testid="cancel-delete-btn" onClick={() => setConfirmDelete(false)}
+                className="flex-1 bg-[#EDF2EE] text-[#18221B] rounded-full py-3 font-medium text-sm active:scale-[0.98] transition-all">
+                Cancel
+              </button>
+              <button data-testid="confirm-delete-btn" onClick={handleDelete} disabled={submitting}
+                className="flex-1 bg-[#B6463A] text-white rounded-full py-3 font-medium text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition-all disabled:opacity-60">
+                <Trash2 size={14} /> Confirm
+              </button>
+            </div>
+          )}
+        </div>
+      </DrawerContent>
+    </Drawer>
+  );
+}
+
 export default function TransactionsPage() {
   const now = new Date();
   const [month, setMonth] = useState(now.getMonth() + 1);
   const [year, setYear] = useState(now.getFullYear());
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [swipedId, setSwipedId] = useState(null);
+  const [selectedTxn, setSelectedTxn] = useState(null);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -38,17 +181,6 @@ export default function TransactionsPage() {
     else setMonth(m => m + 1);
   };
 
-  const handleDelete = async (id) => {
-    try {
-      await API.delete(`/transactions/${id}`);
-      setItems(prev => prev.filter(t => t.id !== id));
-      setSwipedId(null);
-      toast.success("Transaction deleted");
-    } catch {
-      toast.error("Failed to delete");
-    }
-  };
-
   // Group by date
   const grouped = items.reduce((acc, txn) => {
     const d = txn.date;
@@ -57,7 +189,6 @@ export default function TransactionsPage() {
     return acc;
   }, {});
   const sortedDates = Object.keys(grouped).sort((a, b) => b.localeCompare(a));
-
   const monthTotal = items.reduce((sum, t) => sum + (t.type === "expense" ? -t.amount : t.amount), 0);
 
   return (
@@ -111,33 +242,26 @@ export default function TransactionsPage() {
                     const Icon = config.icon;
                     const isExpense = txn.type === "expense";
                     return (
-                      <div key={txn.id} className="relative overflow-hidden" data-testid={`transaction-item-${txn.id}`}>
-                        {/* Delete bg */}
-                        {swipedId === txn.id && (
-                          <button
-                            data-testid={`delete-txn-${txn.id}`}
-                            onClick={() => handleDelete(txn.id)}
-                            className="absolute right-0 top-0 bottom-0 w-20 bg-[#B6463A] flex items-center justify-center z-10"
-                          >
-                            <Trash2 size={18} className="text-white" />
-                          </button>
-                        )}
-                        <div
-                          className="flex items-center justify-between py-3 px-4 border-b border-black/5 last:border-0 bg-white relative z-20"
-                          onClick={() => setSwipedId(swipedId === txn.id ? null : txn.id)}
-                        >
-                          <div className="flex items-center gap-3">
-                            <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ backgroundColor: config.bg }}>
-                              <Icon size={16} style={{ color: config.color }} />
-                            </div>
-                            <div>
-                              <p className="text-sm font-medium text-[#18221B]">{txn.category}</p>
-                              {txn.note && <p className="text-xs text-[#68766C] truncate max-w-[160px]">{txn.note}</p>}
-                            </div>
+                      <div
+                        key={txn.id}
+                        data-testid={`transaction-item-${txn.id}`}
+                        onClick={() => setSelectedTxn(txn)}
+                        className="flex items-center justify-between py-3 px-4 border-b border-black/5 last:border-0 cursor-pointer active:bg-[#F8F6F1] transition-colors"
+                      >
+                        <div className="flex items-center gap-3">
+                          <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ backgroundColor: config.bg }}>
+                            <Icon size={16} style={{ color: config.color }} />
                           </div>
+                          <div>
+                            <p className="text-sm font-medium text-[#18221B]">{txn.category}</p>
+                            {txn.note && <p className="text-xs text-[#68766C] truncate max-w-[140px]">{txn.note}</p>}
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
                           <span className={`font-outfit text-sm font-semibold ${isExpense ? "text-[#B6463A]" : "text-[#3D5A47]"}`}>
                             {isExpense ? "-" : "+"}{formatAED(txn.amount)}
                           </span>
+                          <Pencil size={12} className="text-[#B8C0BA]" />
                         </div>
                       </div>
                     );
@@ -148,6 +272,15 @@ export default function TransactionsPage() {
           })}
         </div>
       )}
+
+      {/* Edit / Delete Drawer */}
+      <EditTransactionDrawer
+        txn={selectedTxn}
+        open={!!selectedTxn}
+        onOpenChange={(open) => { if (!open) setSelectedTxn(null); }}
+        onSaved={fetchData}
+        onDeleted={(id) => { setItems(prev => prev.filter(t => t.id !== id)); setSelectedTxn(null); }}
+      />
     </div>
   );
 }
