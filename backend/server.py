@@ -213,7 +213,7 @@ async def refresh_token(request: Request, response: Response):
 
 # ─── Transaction Routes ───
 
-@api_router.post("/transactions")
+@api_router.post("/transactions", status_code=201)
 async def create_transaction(input: TransactionCreate, request: Request):
     user = await get_current_user(request)
     if input.type not in ("expense", "income"):
@@ -271,7 +271,7 @@ async def update_transaction(transaction_id: str, input: TransactionUpdate, requ
 
 # ─── Loan Routes ───
 
-@api_router.post("/loans")
+@api_router.post("/loans", status_code=201)
 async def create_loan(input: LoanCreate, request: Request):
     user = await get_current_user(request)
     if input.type not in ("owes_me", "i_owe"):

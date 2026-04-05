@@ -15,7 +15,7 @@ export default function BottomNav({ onQuickAdd }) {
 
   return (
     <nav
-      className="fixed bottom-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-xl border-t border-black/5"
+      className="fixed bottom-0 left-0 right-0 z-[60] bg-white/80 backdrop-blur-xl border-t border-black/5"
       data-testid="bottom-nav"
     >
       <div className="max-w-md mx-auto flex items-center justify-around h-16 pb-safe relative">
