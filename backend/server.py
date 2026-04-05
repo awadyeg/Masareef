@@ -455,8 +455,8 @@ async def startup():
 
 app.include_router(api_router)
 
-cors_raw = os.environ.get("CORS_ORIGINS", "*")
-cors_origins = ["*"] if cors_raw == "*" else cors_raw.split(",")
+cors_raw = os.environ.get("CORS_ORIGINS", "http://localhost:3000")
+cors_origins = [o.strip() for o in cors_raw.split(",")]
 app.add_middleware(
     CORSMiddleware,
     allow_origins=cors_origins,
