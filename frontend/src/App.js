@@ -1,53 +1,61 @@
-import { useEffect } from "react";
+import { useState, useCallback } from "react";
 import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { Toaster } from "sonner";
+import { AuthProvider, useAuth } from "@/contexts/AuthContext";
+import LoginPage from "@/pages/LoginPage";
+import DashboardPage from "@/pages/DashboardPage";
+import TransactionsPage from "@/pages/TransactionsPage";
+import LoansPage from "@/pages/LoansPage";
+import ProfilePage from "@/pages/ProfilePage";
+import BottomNav from "@/components/BottomNav";
+import QuickAddDrawer from "@/components/QuickAddDrawer";
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
+function ProtectedLayout() {
+  const { user, loading } = useAuth();
+  const [quickAddOpen, setQuickAddOpen] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
 
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
-
-  useEffect(() => {
-    helloWorldApi();
+  const handleSuccess = useCallback(() => {
+    setRefreshKey((k) => k + 1);
   }, []);
 
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#FDFBF7] flex items-center justify-center">
+        <div className="w-8 h-8 border-2 border-[#3D5A47] border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  if (!user) return <Navigate to="/login" replace />;
+
   return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
+    <div className="min-h-screen bg-[#FDFBF7] max-w-md mx-auto relative pb-20" data-testid="app-layout">
+      <Routes>
+        <Route path="/" element={<DashboardPage key={refreshKey} />} />
+        <Route path="/transactions" element={<TransactionsPage key={refreshKey} />} />
+        <Route path="/loans" element={<LoansPage />} />
+        <Route path="/profile" element={<ProfilePage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+      <QuickAddDrawer open={quickAddOpen} onOpenChange={setQuickAddOpen} onSuccess={handleSuccess} />
+      <BottomNav onQuickAdd={() => setQuickAddOpen(true)} />
     </div>
   );
-};
+}
 
 function App() {
   return (
-    <div className="App">
-      <BrowserRouter>
+    <BrowserRouter>
+      <AuthProvider>
         <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/*" element={<ProtectedLayout />} />
         </Routes>
-      </BrowserRouter>
-    </div>
+        <Toaster position="top-center" richColors />
+      </AuthProvider>
+    </BrowserRouter>
   );
 }
 
