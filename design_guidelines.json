@@ -1,0 +1,100 @@
+{
+  "theme": "light",
+  "archetype": "1_organic_earthy",
+  "design_philosophy": "A clean, modern, and friendly mobile-first finance tracker. Emphasizes rapid data entry (Quick Add) and clear legibility of numbers. The design steps away from the typical 'fintech blue' or 'dark-tech mint', opting instead for a grounded, earthy palette that reduces financial anxiety while maintaining high contrast for quick scanning.",
+  "colors": {
+    "background": "#FDFBF7",
+    "surface": "#FFFFFF",
+    "primary": "#3D5A47",
+    "primary_hover": "#2C4234",
+    "text_main": "#18221B",
+    "text_muted": "#68766C",
+    "border": "#E8E6DF",
+    "positive": "#3D5A47",
+    "positive_bg": "#EDF2EE",
+    "negative": "#B6463A",
+    "negative_bg": "#F9ECEB",
+    "accent": "#D4A373",
+    "warning": "#D4A373",
+    "brand_cta": "#18221B"
+  },
+  "typography": {
+    "headings": "Outfit",
+    "body": "Manrope",
+    "numbers": "Outfit",
+    "rules": {
+      "h1": "text-4xl tracking-tight font-semibold text-[#18221B]",
+      "h2": "text-2xl tracking-tight font-medium text-[#18221B]",
+      "h3": "text-lg font-medium text-[#18221B]",
+      "body_lg": "text-base leading-relaxed text-[#18221B]",
+      "body_sm": "text-sm text-[#68766C]",
+      "overline": "text-xs uppercase tracking-widest text-[#68766C] font-semibold"
+    }
+  },
+  "spacing_and_layout": {
+    "philosophy": "Mobile-first, generous vertical rhythm, tight horizontal grouping. Optical alignment for numbers.",
+    "container_padding": "px-4 sm:px-6",
+    "section_gap": "gap-8 sm:gap-12",
+    "card_padding": "p-5 sm:p-6",
+    "radius": "rounded-2xl"
+  },
+  "components": {
+    "bottom_navigation": {
+      "type": "fixed_bottom",
+      "style": "bg-white/80 backdrop-blur-xl border-t border-black/5 pb-safe",
+      "layout": "flex justify-around items-center h-16",
+      "active_state": "text-[#3D5A47]",
+      "inactive_state": "text-[#68766C]",
+      "center_fab": "Absolute positioned above the nav bar, large 56px circle, bg-[#18221B] text-white shadow-lg for 'Quick Add'"
+    },
+    "cards": {
+      "style": "bg-white border border-black/5 shadow-[0_4px_24px_rgba(0,0,0,0.02)] rounded-2xl",
+      "interaction": "active:scale-[0.98] transition-transform"
+    },
+    "buttons": {
+      "primary": "bg-[#18221B] text-white rounded-full py-3 px-6 font-medium active:scale-95 transition-all shadow-sm",
+      "secondary": "bg-[#EDF2EE] text-[#3D5A47] rounded-full py-3 px-6 font-medium active:scale-95 transition-all",
+      "destructive": "bg-[#F9ECEB] text-[#B6463A] rounded-full py-3 px-6 font-medium active:scale-95 transition-all"
+    },
+    "quick_add_drawer": {
+      "type": "Shadcn Drawer (Mobile Bottom Sheet)",
+      "trigger": "Center FAB in Bottom Navigation",
+      "content": "Massive numeric input (Outfit font, text-5xl), Expense/Income toggle (Tabs), horizontal scrolling pill list for Categories.",
+      "currency_label": "AED (د.إ)"
+    },
+    "transaction_list": {
+      "item": "flex items-center justify-between py-3 border-b border-black/5 last:border-0",
+      "left": "Icon in a soft rounded-xl bg-gray-50 p-3, text category name (Manrope, font-medium)",
+      "right": "Amount (Outfit, positive/negative color), text-right"
+    },
+    "loan_tracker": {
+      "style": "Tabs for 'Owes Me' vs 'I Owe'",
+      "item_card": "Card with borrower/lender name, total amount, due date (red if overdue), and a Shadcn Progress bar showing partial payments made."
+    },
+    "charts": {
+      "library": "Recharts (wrapped in Shadcn Chart)",
+      "type": "Smooth Area Chart for balance history, or simple Bar Chart for category breakdown",
+      "colors": ["#3D5A47", "#D4A373", "#B6463A", "#68766C"]
+    }
+  },
+  "media": {
+    "texture": "https://images.unsplash.com/photo-1594139732040-e5eaab5ba98e?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Njl8MHwxfHNlYXJjaHwxfHxzb2Z0JTIwZ3JhaW55JTIwdGV4dHVyZSUyMHNhbmR8ZW58MHx8fHwxNzc1NDE4MjAwfDA&ixlib=rb-4.1.0&q=85",
+    "texture_usage": "Set as a fixed background with mix-blend-multiply and opacity-5 to give the app a tactile, organic paper-like feel.",
+    "user_avatar": "https://images.unsplash.com/photo-1707396172424-f3293f788364?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA4Mzl8MHwxfHNlYXJjaHwxfHxwcm9maWxlJTIwYXZhdGFyJTIwZmFjZSUyMG1hbGUlMjBmcmllbmRseXxlbnwwfHx8fDE3NzU0MTgyMDB8MA&ixlib=rb-4.1.0&q=85"
+  },
+  "data_model_reference": {
+    "currency": "AED",
+    "categories": ["Dining", "Drinks", "Groceries", "Snacks", "Clothes", "Entertainment", "Bills & Fees", "Gifts", "Work", "Travel", "Electronics", "Sports", "Fines", "Health care", "Home Assets", "Parking", "Laundry", "Investment", "Home cleaning", "Family Support", "Fuel", "3zoma", "Salary", "Money transfers"],
+    "loan_features": ["Due dates", "Partial payments", "Who owes you / You owe"]
+  },
+  "instructions_to_main_agent": [
+    "Use @phosphor-icons/react for all icons to maintain a clean, high-end look.",
+    "Ensure 'Outfit' font is loaded for all numbers and headings. Use 'Manrope' for body text.",
+    "Implement a strictly mobile-first layout. The main container should probably be max-w-md mx-auto on desktop to simulate the mobile view, or stretch nicely but prioritize mobile UX.",
+    "The 'Quick Add' transaction flow MUST be seamless. When clicking the central Add button, open a Drawer. The input should default to number pad on mobile. Categories must be easily tappable (horizontal scroll of chips or a tight grid).",
+    "All interactive elements (buttons, inputs, tabs) MUST have a data-testid attribute in kebab-case (e.g., data-testid='quick-add-button', data-testid='transaction-amount-input').",
+    "For Loans, implement a clean UI that visually indicates progress (total vs paid) using a progress bar.",
+    "Do not use transparent headers without blur. Apply 'backdrop-blur-xl bg-white/80' to the sticky top nav/header and bottom nav.",
+    "Ensure the dashboard provides a quick summary of the user's spending, perhaps a 'Net Balance' at the top and 'This Month's Spending' below it."
+  ]
+}
