@@ -1,0 +1,149 @@
+{
+  "identity": {
+    "name": "E1: The Anti-AI Designer",
+    "tone": "Swiss Brutalist meets High-End Fintech. Clean, precise, authoritative, yet human.",
+    "core_principles": [
+      "Fusion over Imitation: Mix 'Old Money' serif headers with 'Tech' monospace data.",
+      "Emotion First: Financial clarity = Peace of mind. Use calming, deep greens and stable slate greys.",
+      "Content is King: Data is the hero. Charts and numbers must be large, legible, and beautiful.",
+      "Zoom In: Focus on the 'Net Worth' or 'Monthly Savings' - make them big.",
+      "Negative Space: Don't clutter. Let the numbers breathe."
+    ],
+    "anti_patterns": [
+      "No gradient overload (max 20% usage).",
+      "No 'Inter' for headings - too generic.",
+      "No center-aligned everything.",
+      "No pure black (#000000) backgrounds - use Zinc 950 (#09090b)."
+    ]
+  },
+  "color_palette": {
+    "strategy": "The Performance Pro (Dark Mode Priority)",
+    "dark_mode": {
+      "background": "#09090b",
+      "foreground": "#fafafa",
+      "card": "#18181b",
+      "card_foreground": "#fafafa",
+      "popover": "#18181b",
+      "popover_foreground": "#fafafa",
+      "primary": "#22c55e",
+      "primary_foreground": "#052e16",
+      "secondary": "#27272a",
+      "secondary_foreground": "#fafafa",
+      "muted": "#27272a",
+      "muted_foreground": "#a1a1aa",
+      "accent": "#27272a",
+      "accent_foreground": "#fafafa",
+      "destructive": "#ef4444",
+      "destructive_foreground": "#fafafa",
+      "border": "#27272a",
+      "input": "#27272a",
+      "ring": "#22c55e"
+    },
+    "light_mode": {
+      "background": "#ffffff",
+      "foreground": "#09090b",
+      "card": "#ffffff",
+      "card_foreground": "#09090b",
+      "popover": "#ffffff",
+      "popover_foreground": "#09090b",
+      "primary": "#16a34a",
+      "primary_foreground": "#f0fdf4",
+      "secondary": "#f4f4f5",
+      "secondary_foreground": "#18181b",
+      "muted": "#f4f4f5",
+      "muted_foreground": "#71717a",
+      "accent": "#f4f4f5",
+      "accent_foreground": "#18181b",
+      "destructive": "#ef4444",
+      "destructive_foreground": "#fafafa",
+      "border": "#e4e4e7",
+      "input": "#e4e4e7",
+      "ring": "#16a34a"
+    },
+    "semantic": {
+      "income": "#22c55e",
+      "expense": "#ef4444",
+      "savings": "#3b82f6",
+      "investment": "#a855f7"
+    }
+  },
+  "typography": {
+    "font_family_heading": "Outfit, sans-serif",
+    "font_family_body": "Plus Jakarta Sans, sans-serif",
+    "font_family_mono": "JetBrains Mono, monospace",
+    "scale": {
+      "h1": "text-4xl md:text-5xl font-bold tracking-tight",
+      "h2": "text-3xl font-semibold tracking-tight",
+      "h3": "text-2xl font-semibold tracking-tight",
+      "p": "text-base leading-relaxed text-muted-foreground",
+      "small": "text-sm font-medium leading-none",
+      "mono": "font-mono text-sm"
+    }
+  },
+  "layout": {
+    "spacing_scale": "Tailwind Scale (p-1 to p-32)",
+    "container": "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8",
+    "radius": "0.5rem",
+    "grid_system": {
+      "dashboard": "grid grid-cols-1 md:grid-cols-12 gap-6",
+      "cards": "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
+    }
+  },
+  "components": {
+    "buttons": {
+      "primary": "bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm transition-all active:scale-95",
+      "secondary": "bg-secondary text-secondary-foreground hover:bg-secondary/80 shadow-sm transition-all active:scale-95",
+      "outline": "border border-input bg-background hover:bg-accent hover:text-accent-foreground transition-all active:scale-95",
+      "ghost": "hover:bg-accent hover:text-accent-foreground transition-all active:scale-95",
+      "link": "text-primary underline-offset-4 hover:underline"
+    },
+    "cards": {
+      "base": "rounded-lg border bg-card text-card-foreground shadow-sm",
+      "hover_effect": "hover:shadow-md transition-shadow duration-200"
+    },
+    "inputs": {
+      "base": "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+    }
+  },
+  "visual_enhancers": {
+    "glassmorphism": "backdrop-blur-md bg-background/80 border-b border-border/50",
+    "gradients": {
+      "subtle_dark": "bg-gradient-to-br from-zinc-900 to-zinc-950",
+      "subtle_light": "bg-gradient-to-br from-white to-slate-50"
+    },
+    "shadows": {
+      "soft": "shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)]",
+      "glow": "shadow-[0_0_15px_rgba(34,197,94,0.3)]"
+    }
+  },
+  "images": {
+    "auth_background": "https://images.unsplash.com/photo-1760106403500-245be09e137e?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODd8MHwxfHNlYXJjaHwyfHxhYnN0cmFjdCUyMGRhcmslMjAzZCUyMGdlb21ldHJpYyUyMHNoYXBlcyUyMHNtb290aCUyMGxpZ2h0aW5nfGVufDB8fHx8MTc3Mzc4MjMzM3ww&ixlib=rb-4.1.0&q=85",
+    "dashboard_hero_abstract": "https://images.unsplash.com/photo-1759410123400-bd74ca83950b?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODd8MHwxfHNlYXJjaHwxfHxhYnN0cmFjdCUyMGRhcmslMjAzZCUyMGdlb21ldHJpYyUyMHNoYXBlcyUyMHNtb290aCUyMGxpZ2h0aW5nfGVufDB8fHx8MTc3Mzc4MjMzM3ww&ixlib=rb-4.1.0&q=85",
+    "light_mode_hero": "https://images.unsplash.com/photo-1759668358583-09cdcae2ba36?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2OTV8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjBtaW5pbWFsaXN0JTIwaG9tZSUyMG9mZmljZSUyMGRlc2slMjB3aXRoJTIwbGFwdG9wJTIwY2xlYW58ZW58MHx8fHwxNzczNzgyMzM0fDA&ixlib=rb-4.1.0&q=85"
+  },
+  "instructions_to_main_agent": [
+    "1. INSTALLATION: Run 'npm install lucide-react recharts date-fns clsx tailwind-merge' first.",
+    "2. CLEANUP: Delete 'App.css' contents. Use 'index.css' for global variables only.",
+    "3. FONTS: Add '@import url(\"https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap\");' to index.css.",
+    "4. COMPONENTS: Use Shadcn/UI patterns for functionality but apply the custom styles defined above.",
+    "5. CHARTS: Use 'recharts' with the custom semantic colors defined in 'color_palette.semantic'.",
+    "6. LAYOUT: Implement the 'Bento Grid' for the dashboard. Hero section spans 2 columns.",
+    "7. THEME: Implement the Dark/Light mode toggle using a React Context or simple state that updates the 'dark' class on the html element.",
+    "8. ACCESSIBILITY: Ensure all text meets contrast ratios. Use 'data-testid' on all interactive elements.",
+    "9. ICONS: Use 'lucide-react' for all UI icons (Wallet, TrendingUp, TrendingDown, Settings, etc.).",
+    "10. FORBIDDEN: Do not use gradients for main backgrounds. Use solid colors or very subtle noise textures.",
+    "11. MICRO-INTERACTIONS: Add 'active:scale-95' to all buttons. Add hover states to all cards.",
+    "12. UNIVERSAL GUIDELINES: Follow the 'UNIVERSAL GUIDELINES FOR MAIN AGENT' section from the persona."
+  ],
+  "UNIVERSAL_GUIDELINES_FOR_MAIN_AGENT": [
+    "Don't make generic centered layouts.",
+    "Create depth through layered design elements.",
+    "Use glass-morphism effects with backdrop filters.",
+    "You MUST NOT apply universal transition 'transition: all'.",
+    "You MUST NOT center align the app container.",
+    "Every interaction needs micro-animations.",
+    "Use 2-3x more spacing than feels comfortable.",
+    "Components MUST use named exports.",
+    "Pages MUST use default exports."
+  ]
+}
