@@ -3,17 +3,18 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { Button } from '../components/ui/button';
-import { 
-  DropdownMenu, DropdownMenuContent, DropdownMenuItem, 
-  DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger 
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem,
+  DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger
 } from '../components/ui/dropdown-menu';
 import { Sheet, SheetContent, SheetTrigger } from '../components/ui/sheet';
-import { 
-  LayoutDashboard, Receipt, Tag, Target, RefreshCw, 
+import {
+  LayoutDashboard, Receipt, Tag, Target, RefreshCw,
   FileText, Settings, LogOut, Wallet, Menu, Moon, Sun, User, ChevronRight,
-  PanelLeftClose, PanelLeftOpen
+  PanelLeftClose, PanelLeftOpen, Command
 } from 'lucide-react';
 import { cn } from '../lib/utils';
+import { CommandPalette } from './CommandPalette';
 
 const navItems = [
   { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -31,6 +32,7 @@ export const Layout = ({ children }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
     try {
       return localStorage.getItem('fintrack_sidebar_collapsed') === 'true';
@@ -51,6 +53,17 @@ export const Layout = ({ children }) => {
     logout();
     navigate('/');
   };
+
+  useEffect(() => {
+    const handler = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        setCommandOpen((prev) => !prev);
+      }
+    };
+    document.addEventListener('keydown', handler);
+    return () => document.removeEventListener('keydown', handler);
+  }, []);
 
   const NavLink = ({ item, mobile = false }) => {
     const isActive = location.pathname === item.path;
@@ -171,6 +184,9 @@ export const Layout = ({ children }) => {
           </div>
         </div>
         <div className="flex items-center gap-2">
+          <Button variant="ghost" size="icon" onClick={() => setCommandOpen(true)} data-testid="command-palette-trigger-mobile">
+            <Command className="w-5 h-5" />
+          </Button>
           <Button variant="ghost" size="icon" onClick={toggleTheme} data-testid="theme-toggle-mobile">
             {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
           </Button>
@@ -199,6 +215,18 @@ export const Layout = ({ children }) => {
       {/* Desktop Top Bar */}
       <div className={cn("hidden lg:flex lg:sticky lg:top-0 lg:z-40 lg:h-16 lg:items-center lg:justify-end lg:px-8 lg:border-b lg:border-border lg:bg-background/95 lg:backdrop-blur lg:supports-[backdrop-filter]:bg-background/60 transition-all", sidebarCollapsed ? "lg:ml-20" : "lg:ml-64")}>
         <div className="flex items-center gap-3">
+          <Button
+            variant="outline"
+            className="hidden lg:flex items-center gap-2 text-muted-foreground text-sm px-3 h-9"
+            onClick={() => setCommandOpen(true)}
+            data-testid="command-palette-trigger"
+          >
+            <Command className="w-4 h-4" />
+            <span>Search commands...</span>
+            <kbd className="pointer-events-none ml-2 inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground">
+              <span className="text-xs">⌘</span>K
+            </kbd>
+          </Button>
           <Button variant="ghost" size="icon" onClick={toggleTheme} data-testid="theme-toggle-desktop">
             {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
           </Button>
@@ -209,6 +237,8 @@ export const Layout = ({ children }) => {
           )}
         </div>
       </div>
+
+      <CommandPalette open={commandOpen} onOpenChange={setCommandOpen} />
 
       {/* Main Content */}
       <main className={cn("min-h-[calc(100vh-4rem)] transition-all", sidebarCollapsed ? "lg:ml-20" : "lg:ml-64")}>
